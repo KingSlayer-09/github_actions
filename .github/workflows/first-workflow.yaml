@@ -43,7 +43,6 @@ jobs:
   # DEPENDENT JOB (Yeh sirf Build ke baad chalega)
   # ---------------------------------------------------
   deploy-prod:
-    needs: build-app
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to Server
