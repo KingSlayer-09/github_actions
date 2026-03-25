@@ -1,14 +1,53 @@
-name: First Workflow
+name: Production CI-CD Pipeline
+
+# Yeh workflow tab chalega jab bhi aap code push karoge
 on: [push]
 
 jobs:
-    run-shell-commands:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Run a one-line script
-              run: echo "Hello world"
+  # ---------------------------------------------------
+  # PARALLEL JOBS (Yeh dono ek sath start honge)
+  # ---------------------------------------------------
+  lint-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code Formatting Check
+        run: |
+          echo "Linting start ho rahi hai..."
+          sleep 10 # Taking 10 seconds to simulate real work
+          echo "Linting done! Code ekdum clean hai."
 
-            - name: Run a multi-line script
-              run: |
-                echo Add other actions to build,
-                echo test, and deploy your project.
+  run-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unit Tests Run
+        run: |
+          echo "Tests run ho rahe hain..."
+          sleep 10
+          echo "Saare tests pass ho gaye!"
+
+  # ---------------------------------------------------
+  # DEPENDENT JOB (Yeh Lint aur Test ke baad chalega)
+  # ---------------------------------------------------
+  build-app:
+    # 'needs' keyword yahan magic karta hai!
+    needs: [lint-code, run-tests] 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Output
+        run: |
+          echo "Lint aur Tests dono pass ho gaye! Ab build start karte hain."
+          sleep 10
+          echo "App successfully build ho gaya hai."
+
+  # ---------------------------------------------------
+  # DEPENDENT JOB (Yeh sirf Build ke baad chalega)
+  # ---------------------------------------------------
+  deploy-prod:
+    needs: build-app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Server
+        run: |
+          echo "Build ready hai. Production server par deploy kar rahe hain..."
+          sleep 5
+          echo "Deployment Successful! 🚀"
